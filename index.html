@@ -147,6 +147,13 @@ body.quizzing .brand{display:none}
 .drow.me{background:color-mix(in srgb,var(--c) 18%,var(--card));outline:2px solid var(--c)}
 .close2{margin:12px auto 0;max-width:420px;padding:12px 14px;border-radius:18px;background:var(--card);border:2px dashed var(--berry);font-size:15px;text-align:center}
 .close2 a{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:var(--berry);color:#fff;font:15px Jua,sans-serif;text-decoration:none}
+.why summary{font:18px Jua,sans-serif;cursor:pointer}
+.why ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.why li{padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--line) 40%,var(--card))}
+.why small{color:var(--soft)}.why p{margin:2px 0 4px;font-size:15px}
+.why .pts{display:flex;flex-wrap:wrap;gap:4px}
+.why .pts span{font:13px Jua,sans-serif;padding:1px 8px;border-radius:99px;color:#fff;background:var(--k)}
+.why em{font-size:13px;color:var(--soft)}
 /* paper sheet */
 .sheet{background:var(--paper);border:2px solid var(--ink);border-radius:6px}
 .sheet h3{font-size:26px;text-align:center;padding:10px;border-bottom:2px solid var(--ink);letter-spacing:.2em}
@@ -327,19 +334,19 @@ $('backBtn').addEventListener('click',()=>{if(st.i>0){st.i--;renderQ()}});
 $('startBtn').addEventListener('click',()=>{st={i:0,ans:[]};if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('vQuiz');renderQ()});
 $('homeBtn').addEventListener('click',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('vIntro')});
 
-let lastPct=null;
+let lastPct=null,lastAns=null;
 function finish(){
  // 모든 체질을 같은 기준(가장 큰 만점)으로 나눠서, 만점이 작은 체질이 유리해지지 않게 해요
  const s=scores(),D=Math.max(...KEYS.map(k=>MAX[k])),pct={};KEYS.forEach(k=>pct[k]=Math.round(s[k]/D*100));
  const best=[...KEYS].sort((a,b)=>s[b]-s[a])[0];
- lastPct=pct;location.hash=best;
+ lastPct=pct;lastAns=st.ans.slice();location.hash=best;
 }
 function lists(k){
  const i=KEYS.indexOf(k),g={1:[],2:[],4:[],5:[]};
  FOOD.forEach(f=>{const v=f.c[i];if(g[v])g[v].push(f.n)});return g;
 }
 function renderResult(k){
- const t=T[k],c=color(k),g=lists(k),pct=lastPct;lastPct=null;
+ const t=T[k],c=color(k),g=lists(k),pct=lastPct,ans=lastAns;lastPct=null;lastAns=null;
  let match='',close='';
  if(pct){const top=[...KEYS].sort((a,b)=>pct[b]-pct[a]).slice(0,3);
   if(pct[top[0]]-pct[top[1]]<8)close=`<div class="close2"><b>${T[top[1]].name}</b> 점수도 거의 비슷해요! 두 체질의 특징을 함께 읽어 보고 더 와닿는 쪽을 골라 보세요.<a href="#${top[1]}">${T[top[1]].name} 결과 보기</a></div>`;
@@ -357,6 +364,7 @@ function renderResult(k){
   <div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join('')}</div>
   ${match}${close}
  </div>
+ ${pct&&ans?why(ans):''}
  <div class="sec persona" style="--c:${c}"><h2><span class="ico" aria-hidden="true">☺</span>나는 이런 친구예요</h2>
   <p class="one">${P[k].one}</p>
   <ul class="traits">${P[k].traits.map(x=>`<li>${x}</li>`).join('')}</ul>
@@ -394,6 +402,11 @@ function renderResult(k){
  show('vResult');
  if(pct&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const cf=document.createElement('div');cf.className='confetti';const cols=['#ff8fab','#ffd35c','#7bd89a','#8fb8ff','#c9a7ff',c];cf.innerHTML=Array.from({length:36},(_,n)=>`<i style="left:${Math.random()*100}%;background:${cols[n%cols.length]};animation-delay:${Math.random()*.6}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`).join('');document.body.appendChild(cf);setTimeout(()=>cf.remove(),3400)}
 }
+function why(ans){
+ const rows=Q.map((q,i)=>{const a=ans[i];if(!a||!a.length)return '';
+  return a.map(j=>{const o=q.o[j],pts=KEYS.filter(k=>o.s[k]).sort((x,y)=>o.s[y]-o.s[x]).map(k=>`<span style="--k:${color(k)}">${T[k].name.slice(0,2)} ${o.s[k]}</span>`).join('');
+   return `<li><small>Q${i+1} ${q.c}</small><p>${o.t}</p><div class="pts">${pts||'<em>점수 없음</em>'}</div></li>`}).join('')}).join('');
+ return `<details class="sec why"><summary>내 답이 어느 체질 쪽이었는지 보기</summary><ol>${rows}</ol></details>`}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
 function route(){const k=location.hash.slice(1);if(T[k])renderResult(k);else if(!$('vQuiz').classList.contains('on'))show('vIntro')}
 window.addEventListener('hashchange',route);
