@@ -55,10 +55,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bar i{display:block;height:100%;background:var(--berry);border-radius:9px;transition:width .3s}
 .qno{font:16px Jua,sans-serif;color:var(--berry);margin:16px 0 4px}
 .qtext{font-size:clamp(25px,6.4vw,32px);text-wrap:balance}
-.lineup{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:3px;height:110px;margin:14px 0 6px;padding:0 4px;border-bottom:3px dashed var(--line)}
-.lineup div{display:flex;justify-content:center;align-items:flex-end;height:100%}
-.lineup img{width:100%;height:auto;border-radius:8px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
-.lineup-cap{font-size:13px;color:var(--soft);text-align:center;margin:0 0 12px}
+.qtop{position:sticky;top:0;z-index:4;margin:0 -16px;padding:10px 16px 4px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--line)}
+.lineup{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:4px;margin:8px 0 0}
+.lineup div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.lineup img{width:100%;max-width:64px;height:auto;border-radius:10px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+.lineup span{font:12px Jua,sans-serif;color:var(--soft);margin-top:3px;padding:0 5px;border-radius:99px;white-space:nowrap;transition:background .2s,color .2s}
+.lineup .lead span{background:var(--berry);color:#fff}
+.lineup .lead img{filter:drop-shadow(0 3px 6px color-mix(in srgb,var(--berry) 45%,transparent))}
+.lineup-cap{font-size:12px;color:var(--soft);text-align:center;margin:4px 0 0}
 .opts{display:grid;gap:10px}
 .opt{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;text-align:left;padding:12px 16px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-size:17px;line-height:1.4;transition:border-color .15s,transform .08s}
 .opt:hover{border-color:var(--berry)}
@@ -174,11 +178,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   </section>
 
   <section class="view" id="vQuiz">
-    <div class="bar"><i id="prog"></i></div>
+    <div class="qtop">
+     <div class="bar"><i id="prog"></i></div>
+     <div class="lineup" id="lineup" aria-hidden="true"></div>
+     <p class="lineup-cap">답할수록 나와 닮은 체질 친구가 커져요</p>
+    </div>
     <p class="qno" id="qno"></p>
     <h2 class="qtext" id="qtext"></h2>
-    <div class="lineup" id="lineup" aria-hidden="true"></div>
-    <p class="lineup-cap">답할수록 나와 닮은 체질 친구가 커져요</p>
     <p class="multi">해당하는 것을 모두 골라 주세요 <b class="dup">중복 선택 가능</b></p>
     <div class="opts" id="opts"></div>
     <button class="btn" id="nextBtn" style="margin-top:16px" disabled>다음</button>
@@ -276,12 +282,12 @@ $('crowd').innerHTML=GROUPS.map(([n,f,ks])=>`<div class="grp" style="--g:${color
 document.querySelectorAll('#crowd .bob').forEach((s,i)=>s.style.animationDelay=(i*.18)+'s');
 $('pick').innerHTML=KEYS.map(k=>`<button class="chip-btn" data-k="${k}">${mascot(k,{nobadge:1})}${short(k)}</button>`).join('');
 $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)location.hash=b.dataset.k});
-$('lineup').innerHTML=KEYS.map(k=>`<div>${mascot(k,{nobadge:1})}</div>`).join('');
+$('lineup').innerHTML=KEYS.map(k=>`<div>${mascot(k,{nobadge:1})}<span>${T[k].name.slice(0,2)}</span></div>`).join('');
 
 function show(v){['vIntro','vQuiz','vResult'].forEach(x=>$(x).classList.toggle('on',x===v));$('homeBtn').hidden=v==='vIntro';window.scrollTo(0,0)}
 // 여러 개를 골라도 체질별로 가장 높은 점수 하나만 더해서, 많이 고른다고 점수가 부풀지 않게 해요
 function scores(){const s={};KEYS.forEach(k=>s[k]=0);st.ans.forEach((a,i)=>{if(!a||!a.length)return;KEYS.forEach(k=>{s[k]+=Math.max(0,...a.map(j=>Q[i].o[j].s[k]||0))})});return s}
-function grow(){const s=scores(),mx=Math.max(1,...KEYS.map(k=>s[k]));[...$('lineup').children].forEach((d,i)=>{d.firstElementChild.style.transform=`scale(${.55+.45*s[KEYS[i]]/mx})`})}
+function grow(){const s=scores(),top=Math.max(...KEYS.map(k=>s[k])),mx=Math.max(1,top);[...$('lineup').children].forEach((d,i)=>{const v=s[KEYS[i]];d.firstElementChild.style.transform=`scale(${.5+.5*v/mx})`;d.classList.toggle('lead',top>0&&v===top)})}
 function renderQ(){
  const q=Q[st.i],sel=st.ans[st.i]||[];$('prog').style.width=(st.i/Q.length*100)+'%';
  $('qno').textContent=`Q${st.i+1} / ${Q.length} · ${q.c}`;$('qtext').textContent=q.q;
