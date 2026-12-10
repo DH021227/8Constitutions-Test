@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>체질 모먼트</title>
+<meta name="claude:search" content="체질 모먼트: 나는 어떤 체질 친구와 닮았을까? 8체질(목양·목음·토양·토음·금양·금음·수양·수음) 성향을 알아보는 재미용 심리테스트 앱. 시작 화면에서 8체질 캐릭터를 익숙한 사상체질(태양인·태음인·소양인·소음인) 4그룹으로 묶어 보여준다. 18개 질문(여러 개 선택 가능)에 답하면 귀여운 체질 캐릭터와 함께 결과가 나오고, 체질별 해로운 것과 유익한 것을 결과지 형식으로 보여준다. 이미 체질을 아는 사람은 바로 골라서 섭생표를 볼 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and playful, like a viral quiz, but the result sheet stays clinic-clear
+   IDEA a quiz booth with eight little element mascots, ending in a printed result sheet
+   PICTURE the mascot lineup that grows as you answer; the big mascot on the result
+   COLOUR warm white ground, berry button, four element colours: wood green, earth amber, metal lilac, water blue
+   TYPE Jua for titles, Gowun Dodum for text
+   LAYOUT one centred phone-width column on every screen; result sheet has two columns that stack under 520px */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#17161f);--card:light-dark(#ffffff,#22212c);--ink:light-dark(#22202b,#f3f1f8);--soft:light-dark(#6d6878,#b5b0c2);--line:light-dark(#e9e4dc,#3a3846);--berry:#e2445c;--berry-ink:#fff;--mok:#3fa66a;--to:#e3972f;--geum:#8b90c9;--su:#3a8ce0;--bad:light-dark(#c62f45,#ff7b8d);--good:light-dark(#1f7a49,#6ad69a);--paper:light-dark(#ffffff,#1d1c25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,.jua{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;margin:0}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+.view{display:none}.view.on{display:block}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:Jua,sans-serif;font-size:18px;color:var(--soft);margin-bottom:14px}
+.brand button{font:15px Jua,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{display:block;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--berry);color:var(--berry-ink);font:22px Jua,sans-serif;box-shadow:0 5px 0 #b02a40;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b02a40}
+.btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:19px}
+.btn:focus-visible,.opt:focus-visible,.chip-btn:focus-visible,.link:focus-visible{outline:3px solid var(--su);outline-offset:3px}
+.link{background:none;border:0;color:var(--soft);text-decoration:underline;min-height:44px;padding:0 8px}
+/* intro */
+.hero{border-radius:28px;padding:26px 18px 18px;background:linear-gradient(160deg,color-mix(in srgb,var(--mok) 18%,var(--card)),color-mix(in srgb,var(--su) 18%,var(--card)));text-align:center;border:2px solid var(--line)}
+.hero h1{font-size:clamp(30px,8vw,44px);text-wrap:balance}
+.hero h1 span{display:block;font-size:.5em;color:var(--soft);margin-bottom:6px}
+.hero p{margin:10px 0 0;color:var(--soft)}
+.crowd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+.grp{display:grid;gap:4px;align-content:start;padding:8px 4px 6px;border-radius:18px;background:color-mix(in srgb,var(--g) 16%,var(--card));border:1.5px solid color-mix(in srgb,var(--g) 40%,var(--line))}
+.grp h3{font-size:17px;color:var(--ink)}
+.grp h3 small{display:block;font:13px "Gowun Dodum",sans-serif;color:var(--soft);margin-top:2px}
+.crowd-note{font-size:13px!important;margin-top:8px!important}
+.crowd figure{margin:0;text-align:center}
+.crowd img{width:100%;aspect-ratio:5/6;object-fit:cover;object-position:50% 45%;display:block;border-radius:14px}
+.crowd figcaption{font:17px Jua,sans-serif;color:var(--ink);margin:4px 0 2px}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.intro-actions{display:grid;gap:14px;margin-top:20px}
+.note{font-size:14px;color:var(--soft);margin:14px 4px 0}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.chip-btn{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 4px 6px;min-height:44px;text-align:center;font:15px Jua,sans-serif}
+.chip-btn img{width:100%;max-width:84px;aspect-ratio:1;object-fit:cover;object-position:50% 30%;display:block;margin:0 auto 4px;border-radius:12px}
+/* quiz */
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--berry);border-radius:9px;transition:width .3s}
+.qno{font:16px Jua,sans-serif;color:var(--berry);margin:16px 0 4px}
+.qtext{font-size:clamp(25px,6.4vw,32px);text-wrap:balance}
+.lineup{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));align-items:end;gap:3px;height:110px;margin:14px 0 6px;padding:0 4px;border-bottom:3px dashed var(--line)}
+.lineup div{display:flex;justify-content:center;align-items:flex-end;height:100%}
+.lineup img{width:100%;height:auto;border-radius:8px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+.lineup-cap{font-size:13px;color:var(--soft);text-align:center;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:58px;text-align:left;padding:12px 16px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-size:17px;line-height:1.4;transition:border-color .15s,transform .08s}
+.opt:hover{border-color:var(--berry)}
+.opt:active{transform:scale(.98)}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--berry) 14%,var(--card));color:var(--berry);font:16px Jua,sans-serif}
+.opt.sel{border-color:var(--berry);background:color-mix(in srgb,var(--berry) 9%,var(--card))}
+.opt.sel b{background:var(--berry);color:#fff}
+.opt.sel b::before{content:"✓"}.opt.sel b{font-size:0}.opt.sel b::before{font-size:17px}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:0 5px 0 #b02a40}
+.multi{margin:0 0 10px;font-size:15px;color:var(--soft)}
+.multi .dup{font-weight:800;color:var(--berry);margin-left:4px;white-space:nowrap}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+/* result */
+.rhead{position:relative;overflow:hidden;text-align:center;border-radius:32px;padding:20px 16px 22px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 30%,var(--card)) 0 34%,transparent 60%),color-mix(in srgb,var(--c) 14%,var(--card));border:2.5px solid color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:0 6px 0 color-mix(in srgb,var(--c) 30%,var(--line))}
+.deco{position:absolute;font-size:22px;color:color-mix(in srgb,var(--c) 70%,#fff);pointer-events:none;animation:twinkle 2.6s ease-in-out infinite}
+.deco.h{color:#ff8fab}
+@keyframes twinkle{50%{transform:scale(1.25) rotate(12deg);opacity:.6}}
+.ribbon{display:inline-block;font:17px Jua,sans-serif;color:#fff;background:var(--c);padding:6px 16px;border-radius:99px;box-shadow:0 3px 0 color-mix(in srgb,var(--c) 60%,#000)}
+.bubble{position:relative;display:inline-block;max-width:92%;margin:14px auto 0;padding:10px 16px;border-radius:20px;background:var(--card);border:2px solid color-mix(in srgb,var(--c) 45%,var(--line));font:17px Jua,sans-serif;color:var(--ink);text-wrap:balance}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;width:16px;height:16px;background:var(--card);border-right:2px solid color-mix(in srgb,var(--c) 45%,var(--line));border-bottom:2px solid color-mix(in srgb,var(--c) 45%,var(--line));transform:translateX(-50%) rotate(45deg)}
+.rhead img.big{width:min(250px,64vw);height:auto;display:block;margin:12px auto 0;border-radius:28px;border:4px solid var(--card);box-shadow:0 10px 26px color-mix(in srgb,var(--c) 35%,transparent);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+.rname{display:inline-block;font-size:clamp(44px,12vw,60px);margin-top:12px;padding:0 10px;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--c) 35%,transparent) 62%)}
+.ren{display:inline-block;margin-top:6px;font-size:14px;color:var(--soft);padding:2px 12px;border-radius:99px;background:var(--card)}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.tags span{font:15px Jua,sans-serif;padding:5px 12px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,var(--card));color:var(--ink)}
+.match{margin:18px auto 0;max-width:420px;display:grid;gap:8px;text-align:left;padding:12px 14px;border-radius:20px;background:var(--card)}
+.match h3{font-size:17px;text-align:center;margin-bottom:2px}
+.mrow{display:grid;grid-template-columns:34px 3em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:15px}
+.mrow img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 40%;border:2px solid var(--line)}
+.mrow .t{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.mrow .t i{display:block;height:100%;border-radius:9px}
+.mrow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sec{margin-top:22px;padding:18px 16px;border-radius:24px;background:var(--card);border:2px solid var(--line)}
+.sec h2{display:flex;align-items:center;gap:8px;font-size:23px;margin-bottom:12px}
+.sec h2 .ico{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 25%,var(--card));font-size:17px;color:var(--ink)}
+.organ{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.organ span{font-family:Jua,sans-serif;padding:5px 12px;border-radius:99px;background:color-mix(in srgb,var(--c) calc(var(--w)*1%),var(--card));border:1.5px solid color-mix(in srgb,var(--c) 40%,var(--line))}
+.organ i{font-style:normal;color:var(--soft)}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rules li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 10%,var(--card))}
+.rules li::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:14px Jua,sans-serif;margin-top:1px}
+.sheet-wrap{position:relative;margin-top:16px}
+.tape{position:absolute;top:-10px;width:78px;height:22px;background:color-mix(in srgb,var(--c) 45%,transparent);opacity:.85;z-index:1}
+.tape.l{left:14px;transform:rotate(-8deg)}.tape.r{right:14px;transform:rotate(7deg)}
+.sticker{position:absolute;right:-6px;top:-34px;width:70px;height:70px;border-radius:50%;object-fit:cover;object-position:50% 40%;border:3px solid var(--card);box-shadow:0 4px 10px rgba(0,0,0,.15);transform:rotate(10deg);z-index:2}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.deco,.rhead img.big{animation:none}.confetti{display:none}}
+.persona .one{font:22px Jua,sans-serif;text-align:center;margin:0 0 12px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--c) 18%,var(--card));text-wrap:balance}
+.traits{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.traits li{position:relative;padding:0 0 0 26px}
+.traits li::before{content:"♥";position:absolute;left:2px;top:0;color:var(--c)}
+.pcards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.pcards div{padding:12px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--c) 45%,var(--line))}
+.pcards b{font:16px Jua,sans-serif;font-weight:400;color:var(--c)}
+.pcards p{margin:4px 0 0;font-size:15px}
+@media(max-width:520px){.pcards{grid-template-columns:minmax(0,1fr)}}
+.dlead{margin:0 0 12px;font-size:16px}
+.dbars{display:grid;gap:7px}
+.drow{display:grid;grid-template-columns:30px 3em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:15px;padding:4px 6px;border-radius:14px}
+.drow img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 40%;border:2px solid var(--line)}
+.drow .t{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.drow .t i{display:block;height:100%;border-radius:9px}
+.drow em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.drow.me{background:color-mix(in srgb,var(--c) 18%,var(--card));outline:2px solid var(--c)}
+/* paper sheet */
+.sheet{background:var(--paper);border:2px solid var(--ink);border-radius:6px}
+.sheet h3{font-size:26px;text-align:center;padding:10px;border-bottom:2px solid var(--ink);letter-spacing:.2em}
+.sheet .desc{padding:14px 16px;border-bottom:2px solid var(--ink)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols>div+div{border-left:2px solid var(--ink)}
+.cols h4{margin:0;text-align:center;font:20px Jua,sans-serif;padding:8px;border-bottom:1px solid var(--ink)}
+.cols .bad h4{color:var(--bad)}.cols .good h4{color:var(--good)}
+.cols .in{padding:12px 14px}
+.lvl{font:15px Jua,sans-serif;margin:8px 0 6px}
+.lvl:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{font-size:14px;padding:2px 9px;border-radius:9px;font-weight:700}
+.bad .chips span{background:color-mix(in srgb,var(--bad) 14%,var(--paper));color:var(--bad)}
+.good .chips span{background:color-mix(in srgb,var(--good) 14%,var(--paper));color:var(--good)}
+.plain{font-size:15px;margin:0;color:var(--ink)}
+.sheet .foot{border-top:2px solid var(--ink);text-align:center;font-size:13px;color:var(--soft);padding:8px 12px}
+.warn{margin-top:22px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--to) 14%,var(--card));font-size:14px}
+.ract{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:20px}
+.ract .btn{font-size:19px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:520px){.cols{grid-template-columns:minmax(0,1fr)}.cols>div+div{border-left:0;border-top:2px solid var(--ink)}.ract{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}.lineup img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span>체질 모먼트</span><button class="link" id="homeBtn" hidden>처음으로</button></div>
+
+  <section class="view on" id="vIntro">
+    <div class="hero">
+      <h1><span>나는 어떤 체질 친구와 닮았을까?</span>나의 8체질 찾기</h1>
+      <p>몸과 마음의 신호 18가지로 나와 가장 닮은 체질 친구를 찾아봐요</p>
+      <div class="crowd" id="crowd"></div>
+    </div>
+    <div class="intro-actions">
+      <button class="btn" id="startBtn">테스트 시작하기</button>
+    </div>
+    <div class="sec">
+      <h2>이미 내 체질을 알아요</h2>
+      <p class="note" style="margin-top:0">한의원에서 진단받은 체질을 고르면 결과지를 바로 볼 수 있어요.</p>
+      <div class="pick" id="pick"></div>
+    </div>
+    <p class="note">이 테스트는 재미로 보는 체질 성향 테스트예요. 8체질은 손목 맥을 짚는 체질맥진으로 판별하므로, 정확한 체질은 8체질 한의원에서 확인하세요.</p>
+  </section>
+
+  <section class="view" id="vQuiz">
+    <div class="bar"><i id="prog"></i></div>
+    <p class="qno" id="qno"></p>
+    <h2 class="qtext" id="qtext"></h2>
+    <div class="lineup" id="lineup" aria-hidden="true"></div>
+    <p class="lineup-cap">답할수록 나와 닮은 체질 친구가 커져요</p>
+    <p class="multi">해당하는 것을 모두 골라 주세요 <b class="dup">중복 선택 가능</b></p>
+    <div class="opts" id="opts"></div>
+    <button class="btn" id="nextBtn" style="margin-top:16px" disabled>다음</button>
+    <div class="qfoot">
+      <button class="link" id="backBtn">이전 질문</button>
+      <button class="link" id="skipBtn">잘 모르겠어요</button>
+    </div>
+  </section>
+
+  <section class="view" id="vResult"></section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEYS=['my','mu','ty','tu','gy','gu','sy','su'];
+const FAM={m:'var(--mok)',t:'var(--to)',g:'var(--geum)',s:'var(--su)'};
+const T={
+ my:{name:'목양체질',en:'Hepatonia · 木陽',sasang:'태음인 계열',org:['간','신장','심장','췌장','폐'],nick:'땀 한 번 쫙 빼고 앞장서는 새싹 대장',tags:['땀 내면 개운','고기·뿌리채소','해산물 NO'],
+  desc:'간 기능이 강하고 폐 기능이 약한 체질이에요. 건강할 때 땀이 많은 편이고, 땀을 내고 나면 몸이 가벼워져요. 넘치는 간의 열이 땀으로 풀리기 때문이에요. 혈압이 평균보다 조금 높은 편일 수 있어요.',
+  rules:['온수욕·사우나로 땀을 내면 좋아요','더운 계절에도 잘 때는 따뜻하게 입어요','바다생선·조개 같은 해물과 술·와인을 피해요']},
+ mu:{name:'목음체질',en:'Cholecystonia · 木陰',sasang:'태음인 계열',org:['담','소장','위','방광','대장'],nick:'아랫배를 따뜻하게 품은 꽃잎 감성러',tags:['아랫배 보온','고기·밀가루','술 조심'],
+  desc:'담과 소장이 강하고 대장이 약한 체질이에요. 아랫배가 불편하거나, 허리·관절이 자주 아프거나, 대변이 불규칙하거나, 우울감과 불면이 있다면 대개 약한 대장이 원인이에요.',
+  rules:['아랫배를 항상 따뜻하게 해요','술을 절제해요','해물과 와인을 피해요']},
+ ty:{name:'토양체질',en:'Pancreotonia · 土陽',sasang:'소양인 계열',org:['췌장','심장','간','폐','신장'],nick:'마음은 바쁘고 소화는 척척, 보리 곰돌이',tags:['소화력 최강','시원한 음식','매운 것 NO'],
+  desc:'췌장이 강하고 신장이 약한 체질이에요. 소화력이 강한 대신 식욕이 넘치고 마음이 조급해지기 쉬운데, 강한 췌장과 위장의 열 때문이에요. 여유 있는 마음이 곧 건강법이에요.',
+  rules:['서두르지 않고 여유 있게 지내요','과식과 자극적인 음식을 삼가요','아침에 일어나면 시원한 물 한 잔','매운 음식·닭고기·사과·오렌지를 피해요']},
+ tu:{name:'토음체질',en:'Gastrotonia · 土陰',sasang:'소양인 계열',org:['위','대장','소장','담','방광'],nick:'위가 섬세한 느긋한 낮잠 곰돌이',tags:['위장 섬세','시원·신선','약 조심'],
+  desc:'위가 강하고 방광이 약한 체질이에요. 약이나 약성이 강한 음식, 매운 음식의 부작용으로 위장 장애가 생기기 쉬워요.',
+  rules:['자극적인 음식을 조심해요','음식은 늘 시원하고 신선하게','아침에 일어나면 시원한 물 한 잔','술과 매운 음식을 피해요']},
+ gy:{name:'금양체질',en:'Pulmotonia · 金陽',sasang:'태양인 계열',org:['폐','췌장','심장','신장','간'],nick:'작은 차이도 찾아내는 반짝 수정 탐정',tags:['육식 NO','쌀·채소·해산물','땀·햇볕 조심'],
+  desc:'폐가 강하고 간이 약한 체질이에요. 약물과 육식이 부작용과 염증성 질환의 원인이 되기 쉬워요. 두통이나 하복부 소화불량이 잦다면 섭생이 맞지 않다는 신호예요.',
+  rules:['흰쌀·푸른 잎 채소·해물·바다생선을 주식으로','모든 육식과 불필요한 약물을 삼가요','일광욕과 땀을 많이 내는 것을 피해요','허리를 펴는 자세가 피로 예방에 좋아요']},
+ gu:{name:'금음체질',en:'Colonotonia · 金陰',sasang:'태양인 계열',org:['대장','방광','위','소장','담'],nick:'할 말은 똑 부러지게, 우아한 거울 왕관',tags:['육식 NO','바다생선·채소','수영 추천'],
+  desc:'대장이 강하고 간(담)이 약한 체질이에요. 약물과 육식이 중한 질병의 원인이 될 수 있어요. 하복부 소화불량이 오래가거나 화가 잦거나 근육에 힘이 빠지면 특별히 주의해야 해요.',
+  rules:['흰쌀·푸른 잎 채소·해물·바다생선을 주식으로','모든 육식과 불필요한 약물을 삼가요','일광욕과 과한 땀을 피해요','수영과 내쉬는 숨을 길게 하는 호흡이 좋아요']},
+ sy:{name:'수양체질',en:'Renotonia · 水陽',sasang:'소음인 계열',org:['신장','폐','간','심장','췌장'],nick:'따뜻해야 힘이 나는 방울방울 물방울이',tags:['따뜻한 음식','땀 조심','돼지고기 NO'],
+  desc:'신장이 강하고 췌장이 약한 체질이에요. 땀을 많이 흘리면 몸속이 쉽게 차가워져서 기운이 빠지고 소화가 안 될 수 있어요.',
+  rules:['더운 계절엔 겉을 시원하게 해 땀을 막아요','평소 따뜻한 음료와 음식을 즐겨요','돼지고기·보리·굴·찬 음식을 피해요']},
+ su:{name:'수음체질',en:'Vesicotonia · 水陰',sasang:'소음인 계열',org:['방광','담','소장','대장','위'],nick:'조금씩 따끈하게, 책 읽는 깊은 물결이',tags:['소식','항상 따뜻하게','찬 것 NO'],
+  desc:'방광이 강하고 위가 약한 체질이에요. 위가 약하고 차가워서, 땀을 많이 흘리거나 차가운 음식을 먹으면 위가 더 약해져 무력감과 소화장애, 순환기 문제로 이어질 수 있어요.',
+  rules:['땀을 많이 흘리지 않게 해요','적게 먹어요','음식은 항상 따뜻하게 먹어요','돼지고기·보리·찬물·얼음을 피해요']}
+};
+// 체질 분포: 8체질 한의원 내원 환자 647명 (대한지리학회지 49(6), 2014, 표 3)
+const DIST={ty:31.22,gu:19.94,gy:17.62,my:17.62,su:5.72,mu:5.26,sy:2.47,tu:0.15};
+// 성격 코너: 한의원 자료의 체질별 성격 경향을 재미있게 풀어 쓴 것
+const P={
+ my:{one:'일단 해 보고 생각하는 행동파!',traits:['말보다 몸이 먼저 움직여요. 고민하는 사이에 이미 시작해 있어요','한번 마음먹으면 꾸준히 밀고 나가는 뚝심이 있어요','든든한 큰형·큰언니 느낌이라 주변에서 기대요'],stress:'지치면 만사가 귀찮아져서 소파와 한 몸이 돼요',charge:'뜨끈한 사우나에서 땀 쫙 빼고 푹 자기'},
+ mu:{one:'조용한데 은근히 인싸!',traits:['처음엔 얌전해 보여도 금방 사람들과 잘 어울려요','분위기를 섬세하게 읽고 챙겨 줘요','컨디션이 좋은 날과 안 좋은 날의 차이가 확실해요'],stress:'기분이 몸 상태를 따라 오르락내리락해요. 배가 아프면 마음도 가라앉아요',charge:'배를 따뜻하게 덮고 반신욕 후 일찍 잠들기'},
+ ty:{one:'바쁘다 바빠! 마음 급한 챙김 요정',traits:['가만히 있지 못하고 늘 뭔가를 하고 있어요','남을 챙기는 게 자연스러워서 모임의 살림꾼이에요','결정이 빠르고 행동도 빨라요. 기다리는 건 조금 힘들어요'],stress:'성미가 급해지고 말이 빨라져요. 이럴 땐 열이 오른 신호예요',charge:'시원한 물 한 잔 마시고 천천히 산책하기'},
+ tu:{one:'담백하고 솔직한 시원파!',traits:['돌려 말하지 않고 솔직하게 말하는 편이에요','뒤끝 없이 시원시원해서 같이 있으면 편해요','8체질 중에서도 드문 체질이라 은근 희귀템이에요'],stress:'마음보다 위가 먼저 반응해요. 스트레스를 받으면 속부터 쓰려요',charge:'자극적인 음식 쉬고 시원하고 신선한 과일 먹기'},
+ gy:{one:'작은 차이도 놓치지 않는 관찰왕!',traits:['남들이 못 보는 디테일을 귀신같이 알아채요','납득이 돼야 움직여요. 이유를 알면 누구보다 확실하게 해내요','아이디어가 많고 생각이 독창적이에요'],stress:'지치면 걱정이 앞서고 생각이 꼬리에 꼬리를 물어요',charge:'허리 쭉 펴고 가볍게 걷거나 수영하기'},
+ gu:{one:'할 말은 하는 똑 부러진 소신파!',traits:['자기 생각이 분명하고 말로 시원하게 표현해요','옳다고 생각하면 끝까지 밀고 가는 추진력이 있어요','솔직함 때문에 가끔 부딪히기도 하지만 뒤는 깔끔해요'],stress:'화가 자주 나요. 화를 내면 약한 간이 지쳐서 더 피곤해져요',charge:'수영하고, 끼니를 제때 챙겨 먹기'},
+ sy:{one:'잘 참고 꼼꼼한 신중파!',traits:['돌다리도 두들겨 보고 건너는 꼼꼼함이 있어요','웬만한 일은 묵묵히 참고 해내요','한번 맡은 일은 실수 없이 깔끔하게 마무리해요'],stress:'속으로 쌓아 두다가 한꺼번에 지쳐요. 티를 잘 안 내서 주변이 늦게 알아요',charge:'따뜻한 차 한 잔과 땀이 살짝 배는 산책'},
+ su:{one:'조용히 들어주는 다정한 사색가!',traits:['말하기보다 듣는 쪽이라 고민 상담 1순위예요','조용하지만 생각이 깊어요','신중해서 결정을 조금 미루는 편이에요'],stress:'입맛이 뚝 떨어지고 결정을 자꾸 미뤄요',charge:'따끈한 음식을 조금씩, 담요 덮고 책 읽기'}
+};
+// 8체질 공식 섭생표(2023.10.11) — 숫자 순서: 목양 목음 토양 토음 금양 금음 수양 수음 / 5=매우 유익 4=유익 3=자주 먹으면 해로움 2=해로움 1=절대 금함
+const RAW="쇠고기|55531135;돼지고기|35552111;닭고기|43111155;오리고기|43111155;개고기|43111155;염소고기(흑염소)|43111155;우유·유제품|44431133;버터|44431134;치즈|44442233;계란 노른자|44433344;계란 흰자|33444433;바다생선|11445532;민물생선(장어·미꾸라지)|44431134;조개류|11445522;굴|11444311;새우·게|11444421;비늘 있는 생선|11445542;비늘 없는 생선|11334422;복어|11554411;콩|44431144;메주콩|44431144;완두콩|44443344;강낭콩|44443344;팥|14443311;청국장|44431134;견과류(땅콩·아몬드 등)|44441144;은행|44211144;호두|44211144;밤|44211144;잣·해바라기씨|44211144;도토리|44221144;된장|44444444;두유|44431133;두부|44444444;쌀(백미)|44445544;현미|43112244;찹쌀|42112344;보리|23443311;메밀|22444432;수수|44332243;메조|33444422;녹두|33444433;옥수수|44333344;밀가루|55431134;율무|44331133;숭늉·누룽지|43223444;귀리|44432233;호밀|23443332;들기름|44322233;참기름|43222244;콩기름|44432233;옥수수유|44332344;카놀라유|44443344;올리브유|33443333;포도씨유|22443333;코코넛유|33443333;아보카도유|44443344;뿌리채소(무·당근·연근)|55431134;감자|55333355;고구마|53222244;마|44221133;비트|44321134;생강|42111344;도라지|44111244;토란|43111244;더덕|43111244;우엉|43221244;푸른 잎 채소(배추·상추 등)|22445543;고사리|22444432;오이|22444432;무청|22443332;시금치|33333443;취나물|33444443;미나리|33444433;부추|33334444;단호박·늙은호박|44432234;애호박|44444444;가지|44333444;토마토|43223344;아보카도|44443344;두릅|33443322;버섯(송이·표고 등)|44432234;셀러리|22333332;고추|33112344;열성향신료(파·양파·후추·카레 등)|43112344;마늘|55421144;설탕|44432234;미역|33113344;다시마|33113344;김|33334443;사과|43111255;배|55432234;귤·오렌지·레몬|43112344;망고|43112344;수박·메론|34443333;포도|22444433;청포도|11444441;참외|33444422;딸기|33444422;바나나|33444422;파인애플|33444422;석류|33442233;블루베리|33443333;오디|33442233;감|33443322;복분자|22444422;복숭아·자두|33334443;체리·앵두·살구|33334433;크랜베리|22443311;코코넛|33443333;무화과|23444432;리치|44442233;인삼·홍삼|42111244;녹용|44211133;꿀|42111244;대추|42111244;구기자|22432222;부자|32112233;영지버섯|22431122;상황버섯|33222222;모과|22334432;유자|42112233;매실|33222244;오미자|34221133;산수유|22432211;칡|44221124;알로에|13443211;스쿠알렌|44332233;비타민 A·D|44322233;비타민 C|44333333;비타민 B|33223344;비타민 E|23443322;포도당 주사·가루|11444432;커피(1일 1잔)|44432222;녹차·허브차|33332233;국화차|34321122;생강차|42111344;대추차|42111244;율무차|44331133;모과차|22334432;쌍화차|33111144;인삼차·홍삼차|42111244;찬물|33444432;더운물|44333344;알칼리성 음료|44442222;얼음|33444432;가공 음료|22222222;술|11111111;담배|11111111;맥주|22333322;위스키|33322233;테킬라|23322221;보드카|33322233;와인|11333331;쌀 막걸리|22323322;소주(화학주)|22222222;금(금니)|44432224;은|22444222;옥|44332233;수영·냉수욕|22334443;사우나(땀 내기)|55431111;들이마시는 호흡 위주|44422224;내쉬는 호흡 위주|22244442;일광욕|44431111";
+const FOOD=RAW.split(';').map(r=>{const [n,c]=r.split('|');return {n,c}});
+const Q=[
+ {c:'체형',q:'거울 속 내 체형과 가까운 것은?',o:[['골격이 굵고 체격이 큰 편이에요','my1 mu1'],['허리·배 둘레가 두툼하고 몸이 묵직해요','my1 mu1'],['체구가 크고 허벅지·엉덩이 같은 하체가 튼실해요','my1 mu1 sy1 su1'],['가슴·어깨 같은 상체가 발달했어요','ty1 tu1'],['몸이 가볍고 걸음이 빠른 편이에요','ty1 tu1'],['목덜미와 머리 쪽이 발달했어요','gy1 gu1'],['허리 아래가 가늘고, 오래 서 있으면 허리·다리가 쉽게 지쳐요','gy1 gu1'],['체구가 아담하고 엉덩이·하체가 발달했어요','sy1 su1'],['어깨가 좁고 체격이 가냘픈 편이에요','sy1 su1']]},
+ {c:'체중',q:'내 체중은 어떻게 변하는 편이에요?',o:[['조금만 먹어도 살이 붙고, 잘 안 빠져요','my1 mu1'],['살이 찌면 배·허리 쪽에 먼저 붙어요','my1 mu1'],['땀을 흘리고 나면 몸이 가벼워지고 붓기가 빠져요','my1 mu1'],['많이 먹어도 소화를 잘 시켜서 살이 잘 안 쪄요','ty1 tu1'],['살이 찌면 가슴·어깨·얼굴 쪽에 먼저 붙어요','ty1 tu1'],['고기·밀가루를 많이 먹은 시기엔 살이 붙고 몸이 무거워요','gy1 gu1'],['고기를 줄였더니 몸이 가볍고 살이 빠졌어요','gy1 gu1'],['살이 찌면 엉덩이·허벅지 쪽에 먼저 붙어요','sy1 su1'],['마른 편이고, 소화가 안 되면 바로 살이 빠져요','su2 sy1']]},
+ {c:'땀',q:'땀을 흘리고 나면 내 몸은?',o:[['땀이 많은 편이고, 흘리고 나면 몸이 가볍고 개운해요','my3 mu2'],['땀을 흘려야 몸이 풀리고 잠도 잘 와요','mu2 my1'],['얼굴·상체 쪽에 열이 오르면서 땀이 나요','ty1 tu1'],['땀은 보통이고, 흘려도 컨디션 차이가 없어요','ty1 tu1'],['땀을 많이 뺀 다음 날은 기운이 없고 피곤해요','gy2 gu2'],['땀을 흘리면 속이 서늘해지고 기운이 빠지며 소화가 느려져요','sy3 su2'],['땀이 별로 없는 편이에요','sy1 su1 gy1 gu1']]},
+ {c:'여름',q:'무더운 여름, 나는 어떤 편이에요?',o:[['몸에 열이 많아서 더위를 심하게 타요','ty2 tu2'],['찬물·찬 음식을 달고 살아도 탈이 없어요','ty1 tu1 gy1 gu1'],['뙤약볕 아래 오래 있으면 금방 지쳐요','gy2 gu2'],['입맛이 없어지고 소화가 더 안 돼요','su2 sy1'],['땀을 흘리고 나면 처지고 기운이 쭉 빠져요','sy2 su1'],['에어컨 바람에 배가 차가워지면 탈이 나요','mu1 su1 sy1'],['땀 흘리며 움직여도 컨디션이 괜찮아요','my1 mu1']]},
+ {c:'식사',q:'밥 먹을 때의 나는?',o:[['식욕이 좋아요. 배가 불러도 더 먹고, 빨리 먹는 편이에요','ty3 tu1'],['몇 숟갈만 먹어도 배가 불러요. 조금씩 자주 먹는 게 편해요','su3'],['많이 먹은 날은 소화가 오래 걸려요','sy2'],['따뜻한 국물 음식을 먹어야 속이 편해요','sy1 su1'],['빈속이 길어지면 속이 쓰려서 끼니를 거르기 힘들어요','tu2'],['식사 시간이 불규칙해지면 대변이 바로 흐트러져요','gu1 mu1'],['밥을 먹고 나면 졸리고 나른해져요','my2 mu1']]},
+ {c:'배변',q:'화장실 사정은 어떤 편이에요?',o:[['며칠씩 못 봐도 별로 불편하지 않아요','sy3 su1'],['밥만 먹으면 바로 화장실에 가고 싶어요','mu3'],['설사와 변비가 번갈아 와요','mu2 gu1'],['찬 것을 먹거나 술을 마시면 바로 설사해요','mu2 su1'],['아랫배가 자주 불편하고 대변이 고르지 않아요','gu3'],['변비가 생기면 속이 답답하고 열이 올라요','ty1 tu1'],['대체로 하루 한 번, 규칙적이에요','my1 ty1 tu1 gy1']]},
+ {c:'위장',q:'속이 불편해지는 때는?',o:[['매운 양념이나 술을 먹으면 위가 먼저 쓰려요','tu3 ty1 mu1'],['빈속이면 속이 쓰려요','tu2'],['맵고 짠 음식을 먹으면 속이 화끈거려요','ty2 tu1'],['고기나 우유를 먹으면 배가 아프거나 설사를 해요','gu2 gy1'],['찬 음식을 먹으면 배가 살살 아파요','su2 sy2 mu1'],['조금만 과식해도 금방 체해요','su2 sy1'],['위는 튼튼한 편이라 웬만해선 탈이 없어요','my1 ty1']]},
+ {c:'음료',q:'물이나 음료와 관련해 해당하는 것은?',o:[['얼음물이 시원하고 좋아요. 마셔도 탈이 없어요','ty2 tu2 gy1 gu1'],['따뜻한 물이 편해요','sy2 su2 my1 mu1'],['찬물을 마시면 배가 아프거나 소화가 안 돼요','su2 sy2 mu1'],['커피를 마셔도 괜찮고, 오히려 개운해요','my1 mu1 ty1'],['커피를 마시면 가슴이 두근거리거나 잠이 안 와요','gy1 gu1 sy1 su1']]},
+ {c:'음식',q:'먹고 나서 몸이 편한 음식, 불편한 음식은?',o:[['고기를 먹어야 힘이 나고 든든해요','my2 mu2 su2 sy1'],['생선·채소 위주로 먹을 때 몸이 가벼워요','gy2 gu2 tu1 ty1'],['생선·조개를 먹으면 소화가 안 되거나 탈이 나요','my2 mu2 su1'],['돼지고기를 먹으면 속이 불편하거나 설사를 해요','sy2 su2 gu1'],['닭고기·삼계탕을 먹으면 열이 오르고 뾰루지가 나요','ty2 tu2'],['생강·후추가 들어간 따뜻한 음식을 먹으면 속이 편해요','sy2 su2']]},
+ {c:'피부',q:'피부와 관련해 해당하는 것은?',o:[['고기·우유·밀가루를 먹으면 가렵거나 피부가 뒤집어져요','gy2 gu1'],['피부가 건조하고 가려움·아토피가 잘 생겨요','gy2 gu1'],['햇볕을 오래 쬐면 피부가 쉽게 붉어지고 가려워요','gy1 gu1'],['열이 오르면 얼굴이 붉어지고 뾰루지가 나요','ty2 tu1'],['조개·새우 같은 해산물을 먹고 두드러기가 난 적이 있어요','my2 mu2 sy1 su1'],['땀을 못 흘리면 피부가 답답하고 트러블이 나요','my1 mu1'],['피부는 특별히 문제가 없어요','']]},
+ {c:'약·건강식품',q:'홍삼이나 보약, 건강식품을 먹으면?',o:[['홍삼·인삼을 먹으면 기운이 나고 몸이 따뜻해져요','sy2 su2 my1'],['홍삼·인삼을 먹으면 열이 오르거나 가슴이 두근거려요','ty2 tu2 mu1'],['녹용·보약을 먹으면 기운이 나요','my1 mu1'],['녹용·보약을 먹으면 오히려 열이 나거나 몸이 무거워요','gy1 gu1 ty1 tu1'],['꿀·대추차 같은 따뜻한 차를 마시면 몸이 편해요','sy1 su1 my1'],['좋다는 건강식품을 먹어도 오히려 피곤하고 몸이 무거워요','gy2 gu1'],['약을 먹으면 위가 쓰리거나 부작용이 잘 생겨요','tu2']]},
+ {c:'잠',q:'잠과 내 컨디션의 관계는?',o:[['잠을 설치면 몸 전체가 무너지는 느낌이에요','my2'],['반신욕이나 운동으로 땀을 내면 잠이 깊어져요','mu2 my1'],['배가 차면 잠을 설쳐요','mu1 su1'],['몸에 열이 많아 이불을 걷어차고 자요','ty2 tu1'],['햇볕을 오래 쬔 날은 지쳐서 곯아떨어져요','gy1 gu1'],['생각과 걱정이 많아 잠들기까지 오래 걸려요','gy1 sy1 su1']]},
+ {c:'몸의 온도',q:'손발과 배를 만져 보면 어때요?',o:[['손발도 몸도 따뜻하고, 열이 많은 편이에요','ty2 tu1'],['얼굴과 상체는 덥고 하체는 서늘해요','ty1 tu1'],['손발이 따뜻하고 땀도 잘 나요','my1 mu1'],['손발은 따뜻한데 아랫배만 유독 차요','mu2'],['손발도 배도 차가운 편이에요','su2 sy1'],['특별히 차거나 덥지 않아요','gy1 gu1 my1']]},
+ {c:'목욕',q:'씻고 나서 가장 개운한 방법은?',o:[['뜨거운 탕이나 반신욕으로 땀을 쫙 빼기','my2 mu2'],['시원한 물로 샤워하기','ty1 tu1 gy1 gu1'],['수영장이나 바다에서 수영하기','gy2 gu2 ty1 sy1'],['따뜻한 물로 짧게 씻기','sy2 su2'],['사우나에 오래 있으면 어지럽고 기운이 빠져요','gy1 gu1 sy1 su1']]},
+ {c:'피로',q:'피곤함이 가장 심하게 몰려오는 때는?',o:[['밥을 먹은 뒤 졸리고 나른할 때','my2 mu1'],['잠을 설친 다음 날','my1 mu1'],['햇볕을 오래 쬐거나 땀을 많이 흘린 뒤','gy2 gu2 sy1 su1'],['많이 먹었거나 찬 음식을 먹은 뒤','su2 sy2'],['바쁘게 서두르다 몸에 열이 오를 때','ty2 tu1'],['끼니를 놓쳐 속이 쓰릴 때','tu1'],['운동한 뒤 근육에 힘이 쭉 빠질 때','gu2']]},
+ {c:'긴장할 때',q:'크게 긴장했을 때 내 몸은?',o:[['목·어깨가 뻣뻣해지고 뒷목이 당겨요','my3 mu1'],['배가 살살 아프고 바로 화장실을 찾게 돼요','mu3'],['얼굴이 달아오르고 가슴이 두근거리며 말이 빨라져요','ty3 tu1'],['속이 쓰리고 명치가 아파요','tu3 ty1'],['머리가 아프거나 피부가 가려워져요','gy3 gu1'],['아랫배가 불편해지고 다리에 힘이 쭉 빠져요','gu3 gy1'],['속이 꽉 막힌 듯 답답하고 며칠씩 화장실을 못 가요','sy3 su1'],['입맛이 뚝 떨어지고 조금만 먹어도 체해요','su3 sy1']]},
+ {c:'성격',q:'친구들이 말하는 나는?',o:[['말보다 행동이 먼저고, 한번 시작하면 꾸준히 밀고 가요','my1 mu1'],['늘 바쁘게 움직이고 남을 잘 챙기지만, 성미가 급해요','ty1 tu1'],['생각이 분명하고 작은 차이도 잘 알아채요. 납득해야 움직여요','gy1 gu1'],['신중하고 조용해요. 잘 참고 남의 이야기를 잘 들어줘요','sy1 su1']]},
+ {c:'스트레스',q:'지치거나 스트레스를 받으면?',o:[['만사가 귀찮아지고, 기분이 몸 상태를 따라 오르내려요','my1 mu1'],['마음이 조급해지고 위가 먼저 쓰려요','ty1 tu1'],['걱정이 앞서거나 화가 자주 나요','gy1 gu1'],['속으로 쌓아 두다 지치고, 입맛이 뚝 떨어져요','sy1 su1']]}
+];
+const parse=s=>{const r={};if(s)s.split(' ').forEach(t=>r[t.slice(0,2)]=+t.slice(2));return r};
+Q.forEach(q=>q.o=q.o.map(([t,s])=>({t,s:parse(s)})));
+const MAX={};KEYS.forEach(k=>MAX[k]=Q.reduce((a,q)=>a+Math.max(0,...q.o.map(o=>o.s[k]||0)),0));
+const color=k=>FAM[k[0]];
+
+// 캐릭터 그림: chars 폴더의 체질별 이미지
+function mascot(k,opt={}){return `<img src="chars/${k}.webp" class="ch${opt.cls?' '+opt.cls:''}" alt="${T[k].name} 캐릭터" draggable="false">`}
+
+const $=id=>document.getElementById(id);
+const short=k=>T[k].name.slice(0,2);
+let st={i:0,ans:[]};
+function store(fn){try{return fn()}catch(e){return null}}
+
+const GROUPS=[['태양인','금 체질',['gy','gu']],['태음인','목 체질',['my','mu']],['소양인','토 체질',['ty','tu']],['소음인','수 체질',['sy','su']]];
+$('crowd').innerHTML=GROUPS.map(([n,f,ks])=>`<div class="grp" style="--g:${color(ks[0])}"><h3>${n}<small>${f}</small></h3>${ks.map(k=>`<figure>${mascot(k,{cls:'bob'})}<figcaption>${short(k)}</figcaption></figure>`).join('')}</div>`).join('');
+document.querySelectorAll('#crowd .bob').forEach((s,i)=>s.style.animationDelay=(i*.18)+'s');
+$('pick').innerHTML=KEYS.map(k=>`<button class="chip-btn" data-k="${k}">${mascot(k,{nobadge:1})}${short(k)}</button>`).join('');
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)location.hash=b.dataset.k});
+$('lineup').innerHTML=KEYS.map(k=>`<div>${mascot(k,{nobadge:1})}</div>`).join('');
+
+function show(v){['vIntro','vQuiz','vResult'].forEach(x=>$(x).classList.toggle('on',x===v));$('homeBtn').hidden=v==='vIntro';window.scrollTo(0,0)}
+// 여러 개를 골라도 체질별로 가장 높은 점수 하나만 더해서, 많이 고른다고 점수가 부풀지 않게 해요
+function scores(){const s={};KEYS.forEach(k=>s[k]=0);st.ans.forEach((a,i)=>{if(!a||!a.length)return;KEYS.forEach(k=>{s[k]+=Math.max(0,...a.map(j=>Q[i].o[j].s[k]||0))})});return s}
+function grow(){const s=scores(),mx=Math.max(1,...KEYS.map(k=>s[k]));[...$('lineup').children].forEach((d,i)=>{d.firstElementChild.style.transform=`scale(${.55+.45*s[KEYS[i]]/mx})`})}
+function renderQ(){
+ const q=Q[st.i],sel=st.ans[st.i]||[];$('prog').style.width=(st.i/Q.length*100)+'%';
+ $('qno').textContent=`Q${st.i+1} / ${Q.length} · ${q.c}`;$('qtext').textContent=q.q;
+ $('opts').innerHTML=q.o.map((o,j)=>`<button class="opt${sel.includes(j)?' sel':''}" data-j="${j}" aria-pressed="${sel.includes(j)}"><b>${'ABCDEFGHIJKL'[j]}</b><span>${o.t}</span></button>`).join('');
+ $('backBtn').style.visibility=st.i?'visible':'hidden';
+ $('nextBtn').disabled=!sel.length;$('nextBtn').textContent=st.i===Q.length-1?'결과 보기':'다음';
+ grow();store(()=>sessionStorage.setItem('8c-quiz2',JSON.stringify(st)));
+}
+function next(){st.i++;if(st.i>=Q.length){store(()=>sessionStorage.removeItem('8c-quiz2'));finish()}else renderQ()}
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(!b)return;const j=+b.dataset.j,a=st.ans[st.i]=(st.ans[st.i]||[]).slice();const p=a.indexOf(j);if(p<0)a.push(j);else a.splice(p,1);b.classList.toggle('sel',p<0);b.setAttribute('aria-pressed',p<0);$('nextBtn').disabled=!a.length;grow()});
+$('nextBtn').addEventListener('click',next);
+$('skipBtn').addEventListener('click',()=>{st.ans[st.i]=null;next()});
+$('backBtn').addEventListener('click',()=>{if(st.i>0){st.i--;renderQ()}});
+$('startBtn').addEventListener('click',()=>{st={i:0,ans:[]};if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('vQuiz');renderQ()});
+$('homeBtn').addEventListener('click',()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search);show('vIntro')});
+
+let lastPct=null;
+function finish(){
+ // 모든 체질을 같은 기준(가장 큰 만점)으로 나눠서, 만점이 작은 체질이 유리해지지 않게 해요
+ const s=scores(),D=Math.max(...KEYS.map(k=>MAX[k])),pct={};KEYS.forEach(k=>pct[k]=Math.round(s[k]/D*100));
+ const best=[...KEYS].sort((a,b)=>s[b]-s[a])[0];
+ lastPct=pct;location.hash=best;
+}
+function lists(k){
+ const i=KEYS.indexOf(k),g={1:[],2:[],4:[],5:[]};
+ FOOD.forEach(f=>{const v=f.c[i];if(g[v])g[v].push(f.n)});return g;
+}
+function renderResult(k){
+ const t=T[k],c=color(k),g=lists(k),pct=lastPct;lastPct=null;
+ let match='';
+ if(pct){const top=[...KEYS].sort((a,b)=>pct[b]-pct[a]).slice(0,3);
+  match=`<div class="match"><h3>체질 친구 닮은 정도</h3>${top.map(x=>`<div class="mrow">${mascot(x)}<span class="jua">${T[x].name.slice(0,2)}</span><span class="t"><i style="width:${Math.min(100,pct[x])}%;background:${color(x)}"></i></span><em>${Math.min(100,pct[x])}%</em></div>`).join('')}</div>`}
+ const org=t.org.map((o,j)=>`<span style="--w:${55-j*10};font-size:${19-j}px">${o}</span>`).join('<i>›</i>');
+ const deco=[['✦',8,10],['♥',86,8,'h'],['✧',6,46],['✦',90,40],['♥',12,78,'h'],['✧',84,74]].map(([ch,x,y,h],n)=>`<span class="deco ${h||''}" style="left:${x}%;top:${y}%;animation-delay:${n*.4}s" aria-hidden="true">${ch}</span>`).join('');
+ $('vResult').innerHTML=`
+ <div class="rhead" style="--c:${c}">
+  ${deco}
+  <span class="ribbon">${pct?'나와 가장 닮은 체질 친구는':'나의 체질 친구는'}</span>
+  ${mascot(k,{cls:'big'})}
+  <div class="bubble">안녕! 나는 ${t.nick}${((t.nick.charCodeAt(t.nick.length-1)-0xAC00)%28)?'이야':'야'}</div><br>
+  <h1 class="rname">${t.name}</h1><br>
+  <span class="ren">${t.en} · ${t.sasang}</span>
+  <div class="tags">${t.tags.map(x=>`<span>${x}</span>`).join('')}</div>
+  ${match}
+ </div>
+ <div class="sec persona" style="--c:${c}"><h2><span class="ico" aria-hidden="true">☺</span>나는 이런 친구예요</h2>
+  <p class="one">${P[k].one}</p>
+  <ul class="traits">${P[k].traits.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <div class="pcards"><div><b>스트레스 받으면</b><p>${P[k].stress}</p></div><div><b>나만의 충전법</b><p>${P[k].charge}</p></div></div>
+  <p class="note" style="margin:10px 0 0">성격은 체질별 경향을 재미로 풀어 쓴 거예요. 모든 사람에게 꼭 맞지는 않아요.</p>
+ </div>
+ <div class="sec" style="--c:${c}"><h2><span class="ico" aria-hidden="true">♡</span>장부 강약 배열</h2><div class="organ">${org}</div><p class="note" style="margin:10px 0 0">왼쪽일수록 타고난 기능이 강한 장부예요. 오른쪽이라고 병이 있다는 뜻은 아니에요.</p></div>
+ <div class="sec" style="--c:${c}"><h2><span class="ico" aria-hidden="true">✓</span>건강 수칙</h2><ul class="rules">${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+ <div class="sec" style="--c:${c}"><h2><span class="ico" aria-hidden="true">✎</span>나의 결과지</h2>
+ <div class="sheet-wrap"><span class="tape l"></span><span class="tape r"></span>${mascot(k,{cls:'sticker'})}<div class="sheet">
+  <h3>${t.name}</h3>
+  <div class="desc">${t.desc}</div>
+  <div class="cols">
+   <div class="bad"><h4>해로운 것</h4><div class="in">
+    <p class="lvl">절대 금해야 할 것</p><div class="chips">${g[1].map(x=>`<span>${x}</span>`).join('')}</div>
+    <p class="lvl">해로운 것</p><p class="plain">${g[2].join(', ')}</p></div></div>
+   <div class="good"><h4>유익한 것</h4><div class="in">
+    <p class="lvl">매우 유익한 것</p><div class="chips">${g[5].map(x=>`<span>${x}</span>`).join('')}</div>
+    <p class="lvl">유익한 것</p><p class="plain">${g[4].join(', ')}</p></div></div>
+  </div>
+  <div class="foot">권도원 박사의 8체질 섭생법(8체질의학 섭생표 2023.10.11 개정)을 바탕으로 정리했어요.<br>자주 먹으면 해로운 음식(△)은 목록에서 뺐어요.</div>
+ </div></div>
+ </div>
+ <div class="sec dist" style="--c:${c}"><h2><span class="ico" aria-hidden="true">%</span>8체질 분포도</h2>
+  <p class="dlead">연구 자료로 보면 <b>${t.name}</b>은 약 <b>${DIST[k]}%</b>예요. ${DIST[k]>=15?'흔한 체질이에요!':DIST[k]>=3?'조금 드문 체질이에요.':'아주 드문 희귀 체질이에요!'}</p>
+  <div class="dbars">${[...KEYS].sort((a,b)=>DIST[b]-DIST[a]).map(x=>`<div class="drow${x===k?' me':''}">${mascot(x)}<span class="jua">${T[x].name.slice(0,2)}</span><span class="t"><i style="width:${Math.max(1.5,DIST[x]/32*100)}%;background:${color(x)}"></i></span><em>${DIST[x]}%</em></div>`).join('')}</div>
+  <p class="note" style="margin:10px 0 0">8체질 한의원에 온 환자 647명의 맥진 결과를 분석한 연구(대한지리학회지 49권 6호, 2014)예요. 전국 인구를 조사한 공식 통계는 아직 없어서 실제 비율과는 다를 수 있어요.</p>
+ </div>
+ <div class="ract"><button class="btn" id="againBtn">테스트 다시 하기</button><button class="btn ghost" id="copyBtn">결과 링크 복사</button></div>
+ <div class="ract" style="grid-template-columns:minmax(0,1fr)"><button class="btn ghost" id="otherBtn">다른 체질 보기</button></div>
+ <div class="warn">${pct?'이 결과는 생활 습관 문항으로 본 <b>체질 성향</b>이에요. 비슷한 점수의 체질이 여럿이면 결과가 바뀔 수 있어요. ':''}8체질은 손목 맥을 짚는 체질맥진으로 판별해요. 정확한 체질과 섭생은 8체질 한의원에서 확인하세요. 한의원 결과지와 내용이 다르면 결과지를 따르세요.</div>`;
+ $('againBtn').addEventListener('click',()=>$('startBtn').click());
+ $('otherBtn').addEventListener('click',()=>{$('homeBtn').click();setTimeout(()=>$('pick').scrollIntoView({behavior:'smooth'}),50)});
+ $('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크를 복사했어요')}catch(e){toast('복사하지 못했어요. 주소창의 링크를 복사해 주세요')}});
+ show('vResult');
+ if(pct&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const cf=document.createElement('div');cf.className='confetti';const cols=['#ff8fab','#ffd35c','#7bd89a','#8fb8ff','#c9a7ff',c];cf.innerHTML=Array.from({length:36},(_,n)=>`<i style="left:${Math.random()*100}%;background:${cols[n%cols.length]};animation-delay:${Math.random()*.6}s;animation-duration:${1.8+Math.random()*1.2}s"></i>`).join('');document.body.appendChild(cf);setTimeout(()=>cf.remove(),3400)}
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+function route(){const k=location.hash.slice(1);if(T[k])renderResult(k);else if(!$('vQuiz').classList.contains('on'))show('vIntro')}
+window.addEventListener('hashchange',route);
+const saved=store(()=>JSON.parse(sessionStorage.getItem('8c-quiz2')));
+if(!location.hash&&saved&&saved.i>0&&saved.i<Q.length){st=saved;show('vQuiz');renderQ()}else route();
+}
+</script>
+</body>
+</html>
